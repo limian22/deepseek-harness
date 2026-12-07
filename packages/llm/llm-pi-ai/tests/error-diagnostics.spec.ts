@@ -12,7 +12,7 @@ function failed(overrides: Partial<AssistantMessage> = {}): AssistantMessage {
       input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0,
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
     },
-    stopReason: 'error', errorMessage: 'WebSocket error', timestamp: 1000,
+    stopReason: 'error', errorMessage: 'Unexpected provider failure', timestamp: 1000,
     ...overrides,
   }
 }
@@ -51,7 +51,7 @@ describe('PI error diagnostics', () => {
     const policy = resolveRetryPolicy(undefined, 'diagnostics test')
     expect(policy.mode).toBe('normal')
     if (policy.mode === 'normal') expect(policy.retryableCodes).not.toContain(result.code)
-    expect(result.message).toBe('WebSocket error\npi-ai diagnostics: ' + JSON.stringify({
+    expect(result.message).toBe('Unexpected provider failure\npi-ai diagnostics: ' + JSON.stringify({
       ...identity,
       lastTransportFailure: {
         configuredTransport: 'auto', phase: 'after_message_stream_start', errorCode: 'ECONNRESET',
@@ -62,7 +62,7 @@ describe('PI error diagnostics', () => {
 
   it('reports unavailable transport information rather than inventing a cause', () => {
     const result = failure(failed())
-    expect(result.message).toMatch(/^WebSocket error\n/)
+    expect(result.message).toMatch(/^Unexpected provider failure\n/)
     expect(diagnostics(result.message)).toEqual({ ...identity, lastTransportFailure: 'not provided' })
   })
 
@@ -152,7 +152,7 @@ describe('PI error diagnostics', () => {
     const stream = toStreamChunks(errorEvent(failed({ diagnostics: [transport()] })), undefined, caller.signal)
     for await (const chunk of stream) chunks.push(chunk)
     expect(chunks.at(-1)).toEqual({
-      type: 'finish', reason: { kind: 'aborted', failure: { message: 'WebSocket error', code: 'ABORTED' } },
+      type: 'finish', reason: { kind: 'aborted', failure: { message: 'Unexpected provider failure', code: 'ABORTED' } },
     })
   })
 
