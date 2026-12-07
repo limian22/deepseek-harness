@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import { describe, expect, it, vi } from 'vitest'
-import { SlotTestRuntime, stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
+import { SlotTestRuntime, stubConfigForm, syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -47,7 +47,7 @@ describe('Conversation composer publication order', () => {
         }
         return result
       })
-      await runtime.mount({ inject: [...inject], apply })
+      await runtime.mount({ inject: [...inject], apply }, syncedConfig({ busyEnter: 'queue', maxConcurrentFileUploads: 2 }))
       expect(observed).toBe(1)
       expect(failures).toEqual([])
       reference.release()
